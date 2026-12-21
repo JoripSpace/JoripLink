@@ -1,22 +1,22 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>조립도예공방 | 클래스 예약과 작품 구매</title><meta name="description" content="성수동 도자기 공방. 원데이 물레 클래스 예약, 정규반 신청, 작품 구매 링크를 한곳에서 확인하세요."><link rel="stylesheet" href="/site.css"><script defer src="/app.js"></script></head>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>조립도예공방 | 클래스 예약과 작품 구매</title><meta name="description" content="성수동 도자기 공방. 원데이 물레 클래스 예약, 정규반 신청, 작품 구매 링크를 한곳에서 확인하세요."><meta property="og:title" content="조립도예공방"><meta property="og:description" content="원데이 물레 클래스 예약, 정규반 신청, 작품 구매 링크를 한곳에서 확인하세요."><meta property="og:image" content="/avatar.webp"><meta name="theme-color" content="#efe9df"><link rel="stylesheet" href="/site.css"><script defer src="/app.js"></script></head>
 <body id="top">
 <main>
+<header class="bar">
+ <button id="share" type="button" aria-label="이 페이지 공유하기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
+</header>
 <section class="profile" aria-labelledby="name">
  <img id="avatar" src="/avatar.webp" alt="조립도예공방 작업실에서 물레를 차는 모습" width="640" height="640">
- <div class="intro">
-  <p id="role">도자기 공방 · 원데이 클래스</p>
-  <h1 id="name">조립도예공방</h1>
-  <p id="bio">성수동 작업실에서 매일 쓰는 그릇을 빚습니다. 클래스 예약과 작품 구매는 아래 링크에서 할 수 있어요.</p>
-  <ul id="sns" aria-label="SNS"></ul>
- </div>
+ <h1 id="name">조립도예공방</h1>
+ <p id="role">도자기 공방 · 원데이 클래스</p>
+ <p id="bio">성수동 작업실에서 매일 쓰는 그릇을 빚습니다. 클래스 예약과 작품 구매는 아래 링크에서 할 수 있어요.</p>
+ <ul id="sns" aria-label="SNS"></ul>
 </section>
-<div class="list">
- <button id="notice" type="button" hidden><span>공지</span><strong></strong><em aria-hidden="true">→</em></button>
- <div id="links"><p class="status" role="status">링크를 불러오고 있습니다.</p></div>
- <section id="picks" hidden aria-labelledby="picks-title"><h2 id="picks-title">추천 작품</h2><ul></ul></section>
- <footer><a href="#top" id="top-link">맨 위로 ↑</a></footer>
-</div>
+<button id="notice" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l6 4V6L7 10H4zM16.5 8.5a5 5 0 0 1 0 7"/></svg><span class="sr">공지</span><strong></strong><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+<div id="links"><p class="status" role="status">링크를 불러오고 있습니다.</p></div>
+<section id="picks" hidden aria-labelledby="picks-title"><h2 id="picks-title">추천 작품</h2><ul></ul></section>
+<footer><p id="copy">© 조립도예공방</p></footer>
 </main>
-<dialog aria-labelledby="dialog-title"><button type="button" class="close" aria-label="닫기">닫기 ×</button><h2 id="dialog-title"></h2><div></div></dialog>
+<p id="toast" role="status" aria-live="polite"></p>
+<dialog aria-labelledby="dialog-title"><button type="button" class="close" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><h2 id="dialog-title"></h2><div></div></dialog>
 </body></html>
