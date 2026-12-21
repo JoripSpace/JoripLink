@@ -177,10 +177,11 @@ async function openBooking(slug){
  result.setAttribute('role','status')
  form.hidden=true
  const time=select('time',[],true),qty=select('quantity',[],true)
- form.append(chosen,field('시간',time),field('인원',qty),field('예약자 성함',input('name','text',true,{autocomplete:'name',maxLength:80})),
+ // 체험판은 실제 개인정보를 받지 않는다(서버가 체험 고객으로 접수).
+ const person=preview?[]:[field('예약자 성함',input('name','text',true,{autocomplete:'name',maxLength:80})),
   field('연락처',input('phone','tel',true,{autocomplete:'tel',placeholder:'010-0000-0000'})),
-  field('입금자명',input('depositor','text',false,{maxLength:80}),'예약자와 다를 때만 적어 주세요.'),
-  consentBox(settings.consentText),submitButton('예약 신청하기'),result)
+  field('입금자명',input('depositor','text',false,{maxLength:80}),'예약자와 다를 때만 적어 주세요.')]
+ form.append(chosen,field('시간',time),field('인원',qty),...person,consentBox(settings.consentText),submitButton('예약 신청하기'),result)
  sheet(product.title,head,cal,form)
  let month=today.slice(0,7),selected=null,req=0,key=crypto.randomUUID()
  const shift=n=>new Date(Date.UTC(+month.slice(0,4),+month.slice(5)-1+n,1)).toISOString().slice(0,7)
