@@ -201,7 +201,7 @@ app.use('*', async (c, next) => {
     isAdminRequest ? readAdminSession(c) : Promise.resolve(null),
   ]);
   if (shellActor?.username === previewUser && shellActor.role === 'viewer') {
-    const visible = new Set(['dashboard','posts','forms','media','inquiries']);
+    const visible = new Set(['dashboard','posts','forms','media','inquiries','shop']);
     for (const id of enabledModules) if (!visible.has(id)) enabledModules.delete(id);
   }
   if (shellActor && !isSuperAdmin(shellActor.role)) enabledModules.delete('modules');

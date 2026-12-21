@@ -7,14 +7,20 @@ import {
 } from '../../src/security.ts'
 import cms from '../../src/index.ts'
 import { previewUser, midnight } from './preview-config.ts'
+import { clearPreviewOrders, registerStorePreview } from './commerce.ts'
 
 const app = new Hono<AppEnv>()
 const cmsPages = new Set([
   '/admin', '/admin/dashboard',
   '/admin/posts', '/admin/boards', '/admin/comments', '/admin/media',
   '/api/admin/media/policy', '/admin/media/library', '/api/admin/media/library', '/admin/link-stats',
+  '/admin/shop', '/admin/shop/orders', '/admin/shop/products', '/admin/shop/bookings/schedule',
+  '/admin/forms', '/admin/forms/regular/submissions', '/admin/forms/group/submissions',
 ])
-const boards = 'profile|notice|links|picks'
+const detailPages = /^\/admin\/(shop\/orders|forms\/submissions)\/[a-f0-9]{32}$/
+const publicApi = ['/api/cms/v1/products', '/api/cms/v1/bookings', '/api/cms/v1/bookings/products/one-day/availability',
+  '/api/cms/v1/forms/regular', '/api/cms/v1/forms/group']
+const boards = 'profile|notice|links'
 
 app.use('/admin*', async (c, next) => {
   await next()
@@ -44,7 +50,12 @@ app.post('/admin', async c => {
 
 app.post('/jobs/cleanup', async c => {
   if (new URL(c.req.url).hostname !== 'joripspace-cron.internal') return c.notFound()
-  await c.env.DB.prepare('DELETE FROM admin_sessions WHERE admin_username=? AND expires_at<=?').bind(previewUser, Date.now()).run()
+  const start = midnight()
+  await clearPreviewOrders(c.env.DB, start)
+  await c.env.DB.batch([
+    c.env.DB.prepare("DELETE FROM form_submissions WHERE form_id IN ('regular','group') AND created_at<?").bind(start),
+    c.env.DB.prepare('DELETE FROM admin_sessions WHERE admin_username=? AND expires_at<=?').bind(previewUser, Date.now()),
+  ])
   return c.json({ok:true})
 })
 
@@ -52,7 +63,7 @@ app.get('*', async c => {
   const path = c.req.path
   if (path === '/admin/login' || path === '/admin/') return c.redirect('/admin')
   if (path.startsWith('/admin') || path.startsWith('/api/admin')) {
-    if (!cmsPages.has(path) && !new RegExp(`^/admin/boards/(${boards})$`).test(path)) return c.notFound()
+    if (!cmsPages.has(path) && !detailPages.test(path) && !new RegExp(`^/admin/boards/(${boards})$`).test(path)) return c.notFound()
     const actor = await readAdminSession(c)
     if (!actor || actor.username !== previewUser || actor.role !== 'viewer') {
       if (path !== '/admin') return c.redirect('/admin')
@@ -62,10 +73,13 @@ app.get('*', async c => {
     }
   } else if (!['/', '/site.css', '/app.js', '/avatar.webp', '/class.webp', '/p0.webp', '/p1.webp', '/p2.webp',
     '/assets/admin.css', '/assets/admin.js', '/assets/admin-speculation-rules.json', '/assets/quill.js'].includes(path)
-    && !/^\/go\/[0-9]{1,12}$/.test(path)
+    && !/^\/go\/[0-9]{1,12}$/.test(path) && !publicApi.includes(path)
     && !new RegExp(`^/api/cms/v1/boards/(${boards})/posts(?:/[a-z0-9-]+)?$`).test(path)) return c.notFound()
   return cms.fetch(c.req.raw, c.env, c.executionCtx)
 })
 
 app.post('/api/admin/logout', c => cms.fetch(c.req.raw, c.env, c.executionCtx))
+app.post('/go/:id{[0-9]{1,12}}', c => cms.fetch(c.req.raw, c.env, c.executionCtx))
+app.post('/api/cms/v1/forms/:slug{regular|group}/submissions', c => cms.fetch(c.req.raw, c.env, c.executionCtx))
+registerStorePreview(app)
 export default app
