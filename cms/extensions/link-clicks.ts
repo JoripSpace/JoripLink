@@ -3,11 +3,13 @@ import type { AppEnv } from '../../src/types.ts'
 import { adminHtml as html, withAdminLocale } from '../../src/admin/locale.ts'
 import { adminLayout, renderAdminPage } from '../../src/admin/ui.ts'
 import { requireModulePage } from '../../src/admin/access.ts'
-import { consumeRateLimit, rateLimitKey } from '../../src/security.ts'
+import { consumeRateLimit, isSameOrigin, rateLimitKey } from '../../src/security.ts'
 
 /** 클릭을 집계하는 게시판. 각 게시판에는 field_key가 url인 입력 항목이 있어야 한다. */
-export const LINK_BOARDS = ['links', 'picks'] as const
+export const LINK_BOARDS = ['links'] as const
 export const LINK_STATS_PATH = '/admin/link-stats'
+/** 링크의 '사이트 안 기능' 값. 이 값이면 외부 주소 대신 페이지 안에서 처리한다. */
+export const INSIDE_ACTIONS = ['예약', '신청서', '스토어']
 const DAY = 86_400_000
 const KST = 9 * 3_600_000
 const CLICK_LIMIT = 20
@@ -46,31 +48,43 @@ function safeUrl(value: unknown) {
 const isPrefetch = (c: Context<AppEnv>) =>
   /prefetch|prerender/i.test(c.req.header('Sec-Purpose') || c.req.header('Purpose') || '')
 
+/** 링크를 찾아 클릭을 센다. 사이트 안 기능(action)이 있으면 외부 주소 대신 페이지 안 위치를 돌려준다. */
+async function resolveLink(c: Context<AppEnv>, id: number) {
+  const now = Date.now()
+  const placeholders = LINK_BOARDS.map(() => '?').join(',')
+  const field = (key: string) => `(SELECT v.value_text FROM board_fields f JOIN post_field_values v ON v.field_id=f.id AND v.post_id=p.id
+      WHERE f.board_slug=p.board AND f.field_key='${key}' AND f.enabled=1)`
+  const row = await c.env.DB.prepare(
+    `SELECT ${field('url')} url,${field('action')} action FROM posts p
+     WHERE p.id=? AND p.board IN (${placeholders}) AND p.deleted_at IS NULL AND p.approval_status='approved'
+       AND p.visibility='public'
+       AND ((p.status='published' AND (p.published_at IS NULL OR p.published_at<=?)) OR (p.status='scheduled' AND p.scheduled_at<=?))`,
+  ).bind(id, ...LINK_BOARDS, now, now).first<{ url: string | null; action: string | null }>()
+  const target = INSIDE_ACTIONS.includes(row?.action?.trim() ?? '') ? `/#link-${id}` : safeUrl(row?.url)
+  if (!target) return ''
+  if (!isPrefetch(c) && await consumeRateLimit(c.env.DB, await rateLimitKey(c, `link-click-${id}`), CLICK_LIMIT, CLICK_WINDOW)) {
+    await c.env.DB.prepare(
+      `INSERT INTO link_click_daily(post_id,day,clicks) VALUES(?,?,1)
+       ON CONFLICT(post_id,day) DO UPDATE SET clicks=clicks+1`,
+    ).bind(id, kstDay(now)).run()
+  }
+  return target
+}
+
 /** 공개 링크 이동. CMS 공통 미들웨어보다 먼저 등록한다. */
 export function registerLinkRedirect(app: Hono<AppEnv>) {
   app.get('/go/:id{[0-9]{1,12}}', async c => {
-    const id = Number(c.req.param('id'))
-    const now = Date.now()
-    const placeholders = LINK_BOARDS.map(() => '?').join(',')
-    const row = await c.env.DB.prepare(
-      `SELECT v.value_text url FROM posts p
-       JOIN board_fields f ON f.board_slug=p.board AND f.field_key='url' AND f.enabled=1
-       JOIN post_field_values v ON v.post_id=p.id AND v.field_id=f.id
-       WHERE p.id=? AND p.board IN (${placeholders}) AND p.deleted_at IS NULL AND p.approval_status='approved'
-         AND p.visibility='public'
-         AND ((p.status='published' AND (p.published_at IS NULL OR p.published_at<=?)) OR (p.status='scheduled' AND p.scheduled_at<=?))`,
-    ).bind(id, ...LINK_BOARDS, now, now).first<{ url: string }>()
-    const target = safeUrl(row?.url)
+    const target = await resolveLink(c, Number(c.req.param('id')))
     if (!target) return c.text('링크를 찾을 수 없습니다.', 404, { 'Cache-Control': 'no-store' })
-    if (!isPrefetch(c) && await consumeRateLimit(c.env.DB, await rateLimitKey(c, `link-click-${id}`), CLICK_LIMIT, CLICK_WINDOW)) {
-      await c.env.DB.prepare(
-        `INSERT INTO link_click_daily(post_id,day,clicks) VALUES(?,?,1)
-         ON CONFLICT(post_id,day) DO UPDATE SET clicks=clicks+1`,
-      ).bind(id, kstDay(now)).run()
-    }
     c.header('Cache-Control', 'no-store')
     c.header('Referrer-Policy', 'strict-origin-when-cross-origin')
     return c.redirect(target, 302)
+  })
+  // 페이지 안에서 바로 여는 링크(예약·신청서·스토어)는 이동 없이 클릭만 센다.
+  app.post('/go/:id{[0-9]{1,12}}', async c => {
+    if (!isSameOrigin(c)) return c.text('', 403)
+    const target = await resolveLink(c, Number(c.req.param('id')))
+    return c.body(null, target ? 204 : 404, { 'Cache-Control': 'no-store' })
   })
 }
 
@@ -80,20 +94,20 @@ type Locale = 'ko' | 'en'
 const messages = {
   ko: {
     title: '링크 클릭 통계', menu: '사이트 통계',
-    description: '방문자가 링크와 추천 작품을 누른 횟수입니다. 같은 사람이 10분 안에 같은 링크를 20번 넘게 누르면 더 세지 않습니다.',
+    description: '방문자가 링크를 누른 횟수입니다. 예약·신청서·스토어처럼 페이지 안에서 여는 링크도 함께 셉니다. 같은 사람이 10분 안에 같은 링크를 20번 넘게 누르면 더 세지 않습니다.',
     period: '기간', submit: '조회', total: (n: string) => `전체 ${n}회`, link: '링크', board: '게시판', clicks: '클릭', share: '비율',
     emptyTitle: '등록된 링크가 없습니다.', emptyBody: '링크 게시판에 글을 추가하면 클릭 수를 볼 수 있습니다.',
     daily: '날짜별 클릭', date: '날짜', bar: '막대', noClicks: '이 기간에는 클릭 기록이 없습니다.',
-    periods: periodLabels, boards: { links: '링크', picks: '추천 작품' } as Record<string, string>,
+    periods: periodLabels, boards: { links: '링크' } as Record<string, string>,
   },
   en: {
     title: 'Link clicks', menu: 'Site statistics',
-    description: 'How many times visitors opened each link and featured item. Repeated clicks above 20 per visitor and link within 10 minutes are not counted.',
+    description: 'How many times visitors opened each link, including in-page booking, forms and store. Repeated clicks above 20 per visitor and link within 10 minutes are not counted.',
     period: 'Period', submit: 'Apply', total: (n: string) => `${n} clicks in total`, link: 'Link', board: 'Board', clicks: 'Clicks', share: 'Share',
     emptyTitle: 'No links yet.', emptyBody: 'Add posts to the links board to see click counts.',
     daily: 'Clicks by date', date: 'Date', bar: 'Bar', noClicks: 'No clicks in this period.',
     periods: { month: 'This month', 'last-month': 'Last month', '7d': 'Last 7 days', '30d': 'Last 30 days' } as Record<StatsPeriod, string>,
-    boards: { links: 'Links', picks: 'Featured' } as Record<string, string>,
+    boards: { links: 'Links' } as Record<string, string>,
   },
 }
 const localeOf = (c: Context<AppEnv>): Locale => c.get('adminLocale') === 'en' ? 'en' : 'ko'

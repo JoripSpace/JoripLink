@@ -7,15 +7,15 @@ import { kstDay, periodRange } from '../cms/extensions/link-clicks.ts'
 
 const origin = 'https://links.example.test'
 
-test('링크 이동은 원래 주소로 보내고 날짜별 클릭을 센다', async () => {
+test('링크 이동은 원래 주소로 보내고, 사이트 안 기능 링크는 페이지 안으로 보내며 날짜별 클릭을 센다', async () => {
   const { db, sqlite, close } = memoryD1(true)
   const env = { DB: db, SESSION_HASH_SALT: 'salt', DATA_ENCRYPTION_KEY: 'key' }
   const call = (path: string, headers: Record<string, string> = {}) => worker.request(origin + path, { headers: { 'CF-Connecting-IP': '203.0.113.7', ...headers } }, env)
   try {
-    const link = sqlite.prepare("SELECT id FROM posts WHERE board='links' AND slug='one-day'").get() as { id: number }
+    const link = sqlite.prepare("SELECT id FROM posts WHERE board='links' AND slug='instagram'").get() as { id: number }
     const res = await call('/go/' + link.id)
     assert.equal(res.status, 302)
-    assert.equal(res.headers.get('location'), 'https://booking.naver.com/')
+    assert.equal(res.headers.get('location'), 'https://www.instagram.com/')
     assert.equal(res.headers.get('cache-control'), 'no-store')
     await call('/go/' + link.id)
     await call('/go/' + link.id, { 'Sec-Purpose': 'prefetch' })
@@ -26,15 +26,22 @@ test('링크 이동은 원래 주소로 보내고 날짜별 클릭을 센다', a
     for (let i = 0; i < 25; i++) await call('/go/' + link.id)
     assert.equal((sqlite.prepare('SELECT clicks FROM link_click_daily WHERE post_id=?').get(link.id) as { clicks: number }).clicks, 20)
 
-    const pick = sqlite.prepare("SELECT id FROM posts WHERE board='picks' LIMIT 1").get() as { id: number }
-    assert.equal((await call('/go/' + pick.id)).status, 302)
+    const booking = sqlite.prepare("SELECT id FROM posts WHERE board='links' AND slug='one-day'").get() as { id: number }
+    const inside = await call('/go/' + booking.id)
+    assert.equal(inside.status, 302)
+    assert.equal(inside.headers.get('location'), '/#link-' + booking.id)
+    const post = (headers: Record<string, string>) => worker.request(origin + '/go/' + booking.id, { method: 'POST', headers: { 'CF-Connecting-IP': '203.0.113.8', ...headers } }, env)
+    assert.equal((await post({ Origin: 'https://evil.example' })).status, 403)
+    assert.equal((await post({ Origin: origin })).status, 204)
+    assert.equal((sqlite.prepare('SELECT clicks FROM link_click_daily WHERE post_id=?').get(booking.id) as { clicks: number }).clicks, 2)
+    const external = sqlite.prepare("SELECT id FROM posts WHERE board='links' AND slug='youtube'").get() as { id: number }
 
     const profile = sqlite.prepare("SELECT id FROM posts WHERE board='profile'").get() as { id: number }
     assert.equal((await call('/go/' + profile.id)).status, 404)
     sqlite.prepare("UPDATE posts SET status='draft' WHERE id=?").run(link.id)
     assert.equal((await call('/go/' + link.id)).status, 404)
-    sqlite.prepare("UPDATE post_field_values SET value_text='javascript:alert(1)' WHERE post_id=?").run(pick.id)
-    assert.equal((await call('/go/' + pick.id)).status, 404)
+    sqlite.prepare("UPDATE post_field_values SET value_text='javascript:alert(1)' WHERE post_id=?").run(external.id)
+    assert.equal((await call('/go/' + external.id)).status, 404)
     assert.equal((await call('/go/999999')).status, 404)
   } finally { close() }
 })
