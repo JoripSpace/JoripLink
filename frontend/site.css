@@ -55,13 +55,9 @@ dialog div{display:grid;gap:10px;color:var(--muted)}
 @media (max-width:340px){
  #picks ul{grid-template-columns:repeat(2,1fr)}
 }
-@media (min-width:900px){
- main{max-width:1080px;display:grid;grid-template-columns:400px 1fr;gap:72px;padding:72px 40px 40px;align-items:start}
- .profile{position:sticky;top:48px;justify-items:start;text-align:left;gap:28px}
- #avatar{width:100%;height:auto;aspect-ratio:1;border-radius:0}
- h1{font-size:40px}
- #sns{justify-content:flex-start}
- .list{margin-top:0;max-width:560px}
- .group:first-of-type{margin-top:32px}
+@media (min-width:600px){
+ html{background:#d9cfc1}
+ body{background:#d9cfc1}
+ main{max-width:460px;min-height:100vh;padding:48px 24px 24px;background:var(--bg)}
 }
 @media (prefers-reduced-motion:reduce){.group a{transition:none}}
