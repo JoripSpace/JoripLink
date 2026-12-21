@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import app from '../cms/extensions/preview.ts'
 import { memoryD1 } from './support/sqlite.ts'
 import { midnight } from '../cms/extensions/preview-config.ts'
+import { ASSETS } from '../frontend/generated.ts'
 
 test('체험판: 읽기 전용 관리자, 링크 이동, 통계 화면, 자정 세션 정리', async () => {
   const { db, sqlite, close } = memoryD1(true)
@@ -24,6 +25,8 @@ test('체험판: 읽기 전용 관리자, 링크 이동, 통계 화면, 자정 �
       assert.equal((await call('/admin/boards/' + key)).status, 200, key)
     }
     assert.equal((await call('/api/cms/v1/boards/other/posts')).status, 404)
+    // 공개 페이지가 쓰는 이미지·스크립트는 체험판에서도 모두 열려야 한다
+    for (const path of Object.keys(ASSETS)) assert.equal((await call(path)).status, 200, path)
 
     const link = sqlite.prepare("SELECT id FROM posts WHERE board='links' AND slug='store'").get() as { id: number }
     const go = await call('/go/' + link.id)
