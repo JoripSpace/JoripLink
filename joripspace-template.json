@@ -1,11 +1,10 @@
 {
   "schema_version": 1,
-  "template_id": "template_d4f60b355ffdc5b774492cc3",
-  "slug": "pace-mates",
-  "name": "조립러닝클럽",
-  "version": "1.0.1",
-  "description": "러닝 크루와 동호회를 위한 커뮤니티 홈페이지 템플릿입니다. 모집 일정과 활동 기록, 공지를 공유하고 신규 회원을 모집하세요.",
-  "category": "community",
+  "slug": "jorip-link",
+  "name": "조립도예공방",
+  "version": "1.0.0",
+  "description": "인스타그램·유튜브 프로필에 걸어 두는 링크 모음 페이지 템플릿입니다. 예약·구매·문의 링크와 추천 작품을 한 화면에 모으고, 링크별 클릭 수를 관리자 화면에서 확인하세요.",
+  "category": "portfolio",
   "source_root": ".",
   "default_ref": "main",
   "manifest_path": "joripspace-template.json"

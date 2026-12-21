@@ -144,8 +144,11 @@ import { ADMIN_STYLES } from './admin/assets.ts';
 import type { ActivityRow, AppEnv, AuditLogRow, InquiryListRow, InquiryRow, InquiryStatus, MediaAssetRow } from './types.ts';
 
 import { registerFrontend } from '../frontend/routes.ts';
+import { registerLinkRedirect, registerLinkStatsAdmin, registerLinkStatsMenu } from '../cms/extensions/link-clicks.ts';
 const app = new Hono<AppEnv>();
+registerLinkStatsMenu(app);
 registerFrontend(app);
+registerLinkRedirect(app);
 const categories = new Set(Object.keys(categoryLabels));
 const statuses = new Set(Object.keys(statusLabels));
 const contentTypes = new Set(['faq', 'post']);
@@ -3330,6 +3333,7 @@ app.post('/api/admin/password', async (c) => {
 });
 
 app.get('/health', (c) => c.json({ ok: true }));
+registerLinkStatsAdmin(app);
 app.notFound((c) => c.html(withAdminLocale(c.get('adminLocale'), () => notFoundPage()), 404));
 app.onError((error, c) => {
   if (error instanceof ApiError) {

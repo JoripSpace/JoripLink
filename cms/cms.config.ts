@@ -1,10 +1,10 @@
 export const cmsConfig = {
-  id: 'pace-mates',
-  name: 'JORIP RUN · JoripCMS',
-  adminTitle: 'JORIP RUN · JoripCMS',
+  id: 'jorip-link',
+  name: '조립도예공방 · JoripCMS',
+  adminTitle: '조립도예공방 · JoripCMS',
   adminDescription: '홈페이지 운영 및 콘텐츠 관리',
-  adminBaseUrl: 'https://pace-mates.joripspace.run/admin',
-  emailDomain: 'pace-mates.joripspace.run',
+  adminBaseUrl: 'https://jorip-link.joripspace.run/admin',
+  emailDomain: 'jorip-link.joripspace.run',
   lmsVideoProviders: ['youtube', 'vimeo', 'cloudflare-stream'],
   modules: [
     'dashboard',

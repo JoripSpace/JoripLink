@@ -1,15 +1,22 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>조립러닝클럽 | JORIP RUN</title><link rel="stylesheet" href="/site.css"><script defer src="/app.js"></script></head>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>조립도예공방 | 클래스 예약과 작품 구매</title><meta name="description" content="성수동 도자기 공방. 원데이 물레 클래스 예약, 정규반 신청, 작품 구매 링크를 한곳에서 확인하세요."><link rel="stylesheet" href="/site.css"><script defer src="/app.js"></script></head>
 <body id="top">
-
-<header><a class="logo" href="#top">JORIP RUN</a><nav id="links"><a href="#about">소개</a><a href="#notice">소식</a><a href="#groups">모집</a><a href="#log">활동 기록</a><a href="#faq">Q&A</a><a href="/account/register">회원 가입</a><a href="/account/login">로그인</a></nav><a class="cta" href="#apply">가입 신청</a><button id="menu" aria-expanded="false" aria-label="메뉴 열기" aria-controls="links">☰</button></header>
-<main><div class="hero"><div><small>RECRUIT · 멤버 모집</small><h1>같이 달려요,<br>우리 속도로.</h1><p class="when">토요일 아침 8시 · 여의도 한강공원</p><p>처음이라도 괜찮아요. 내 속도에 맞는 팀을 고르세요.</p><a class="more" href="#groups">자세히 보기 <span aria-hidden="true">→</span></a></div><img src="/hero.webp" alt="한강을 달리는 크루"></div>
-<a class="strip" href="#apply">이번 시즌 크루 가입 신청하기 <span aria-hidden="true">→</span></a>
-<section id="about"><h2 lang="en">Run together,<br>at our own pace.</h2><p>조립러닝클럽은 토요일 아침 8시, 여의도 한강공원에서 만나는 러닝 모임입니다. 여의나루역 2번 출구 앞에서 만나 강변을 따라 달립니다. 처음이라면 걷기와 짧은 달리기를 번갈아 하는 팀으로 오세요. 대화가 편한 속도로 강변을 왕복하는 팀과 일정한 속도로 긴 거리를 달리는 팀도 있습니다. 첫 모임에서 페이스별로 팀을 소개해 드립니다.</p></section>
-<section id="notice"><div class="head"><h2>소식과 공지</h2></div><div class="grid" data-board="notice"></div></section>
-<section id="groups"><div class="head"><small>RECRUIT</small><h2>페이스별 멤버 모집</h2><p>팀마다 달리는 속도와 방식이 다릅니다. 내게 맞는 팀을 확인하세요.</p></div><div class="grid" data-board="groups"></div></section>
-<section id="log"><div class="head"><h2>활동 기록</h2></div><div class="grid" data-board="log"></div></section>
-<section id="faq"><div class="head"><h2>Q&A</h2></div><div class="grid" data-board="faq"></div></section>
-<section id="apply"><div><small>JOIN THE CREW</small><h2>가입 신청</h2><p id="formNotice" role="status">양식을 불러오고 있습니다.</p></div><form hidden><div id="fields"></div><label class="check"><input id="consent" type="checkbox" required><span></span></label><button class="cta">가입 신청하기 →</button><p role="status" id="result"></p></form></section></main>
-<footer><strong>JORIP RUN</strong><p>사업자등록번호 000-00-00000 · 서울특별시<br>hello@jorip-run.example　·　SNS @jorip_run</p><a href="#top">맨 위로 ↑</a></footer>
-<div class="dock"><a class="cta" href="#apply">가입 신청 →</a></div><dialog><button aria-label="닫기">닫기 ×</button><h2></h2><div></div></dialog></body></html>
+<main>
+<section class="profile" aria-labelledby="name">
+ <img id="avatar" src="/avatar.webp" alt="조립도예공방 작업실에서 물레를 차는 모습" width="640" height="640">
+ <div class="intro">
+  <p id="role">도자기 공방 · 원데이 클래스</p>
+  <h1 id="name">조립도예공방</h1>
+  <p id="bio">성수동 작업실에서 매일 쓰는 그릇을 빚습니다. 클래스 예약과 작품 구매는 아래 링크에서 할 수 있어요.</p>
+  <ul id="sns" aria-label="SNS"></ul>
+ </div>
+</section>
+<div class="list">
+ <button id="notice" type="button" hidden><span>공지</span><strong></strong><em aria-hidden="true">→</em></button>
+ <div id="links"><p class="status" role="status">링크를 불러오고 있습니다.</p></div>
+ <section id="picks" hidden aria-labelledby="picks-title"><h2 id="picks-title">추천 작품</h2><ul></ul></section>
+ <footer><a href="#top" id="top-link">맨 위로 ↑</a></footer>
+</div>
+</main>
+<dialog aria-labelledby="dialog-title"><button type="button" class="close" aria-label="닫기">닫기 ×</button><h2 id="dialog-title"></h2><div></div></dialog>
+</body></html>
