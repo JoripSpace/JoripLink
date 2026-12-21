@@ -7,7 +7,7 @@ button{font:inherit;border:none;background:none;padding:0;text-align:left}
 :focus-visible{outline:3px solid var(--clay);outline-offset:3px}
 h1,h2,p,ul{margin:0}
 ul{padding:0;list-style:none}
-img{display:block;max-width:100%}
+img{display:block;max-width:100%;height:auto}
 
 main{max-width:560px;margin:0 auto;padding:40px 20px 24px}
 .profile{display:grid;justify-items:center;text-align:center;gap:20px}
@@ -52,7 +52,7 @@ dialog .close{display:block;margin:0 0 12px auto;font-size:14px;font-weight:700}
 dialog h2{font-size:22px;line-height:1.35;margin-bottom:16px}
 dialog div{display:grid;gap:10px;color:var(--muted)}
 
-@media (max-width:420px){
+@media (max-width:340px){
  #picks ul{grid-template-columns:repeat(2,1fr)}
 }
 @media (min-width:900px){
