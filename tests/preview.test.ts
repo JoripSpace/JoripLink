@@ -51,6 +51,7 @@ test('체험판: 읽기 전용 관리자, 사이트 안 예약·주문·신청, 
     assert.equal(booked.status, 201)
     assert.equal((await call('/api/cms/v1/bookings', { product: 'one-day', version: booking.data.products[0].version, date: day.date, time: '14:00', quantity: 9, consent: true })).status, 400)
 
+    assert.deepEqual(await (await call('/api/store-status')).json(), { data: { open: true } })
     // 작품 주문: 판매 작품만 체험 주문 가능
     assert.equal((await call('/api/preview/order', { items: [{ productId: '2'.repeat(32), quantity: 1 }] })).status, 201)
     assert.equal((await call('/api/preview/order', { items: [{ productId: '1'.repeat(32), quantity: 1 }] })).status, 400)

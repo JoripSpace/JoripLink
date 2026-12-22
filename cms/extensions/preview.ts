@@ -18,7 +18,7 @@ const cmsPages = new Set([
   '/admin/forms', '/admin/forms/regular/submissions', '/admin/forms/group/submissions',
 ])
 const detailPages = /^\/admin\/(shop\/orders|forms\/submissions)\/[a-f0-9]{32}$/
-const publicApi = ['/api/cms/v1/products', '/api/cms/v1/bookings', '/api/cms/v1/bookings/products/one-day/availability',
+const publicApi = ['/api/store-status', '/api/cms/v1/products', '/api/cms/v1/bookings', '/api/cms/v1/bookings/products/one-day/availability',
   '/api/cms/v1/forms/regular', '/api/cms/v1/forms/group']
 const boards = 'profile|notice|links'
 
@@ -75,7 +75,17 @@ app.get('*', async c => {
     '/assets/admin.css', '/assets/admin.js', '/assets/admin-speculation-rules.json', '/assets/quill.js'].includes(path)
     && !/^\/go\/[0-9]{1,12}$/.test(path) && !publicApi.includes(path)
     && !new RegExp(`^/api/cms/v1/boards/(${boards})/posts(?:/[a-z0-9-]+)?$`).test(path)) return c.notFound()
-  return cms.fetch(c.req.raw, c.env, c.executionCtx)
+  const res = await cms.fetch(c.req.raw, c.env, c.executionCtx)
+  if (!path.startsWith('/admin') || !res.headers.get('content-type')?.includes('text/html') || typeof HTMLRewriter === 'undefined') return res
+  // 체험 관리자에게 열려 있지 않은 화면은 링크를 숨긴다.
+  return new HTMLRewriter()
+    .on('a[href^="/admin"]', { element(el) {
+      const href = (el.getAttribute('href') || '').split(/[?#]/)[0]
+      if (cmsPages.has(href) || detailPages.test(href) || new RegExp(`^/admin/boards/(${boards})$`).test(href)) return
+      if (!/button|admin-nav|admin-subnav/.test(el.getAttribute('class') || '') && !el.hasAttribute('data-admin-nav-link')) el.removeAttribute('href')
+      else el.remove()
+    } })
+    .transform(res)
 })
 
 app.post('/api/admin/logout', c => cms.fetch(c.req.raw, c.env, c.executionCtx))
