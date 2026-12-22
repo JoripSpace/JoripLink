@@ -147,10 +147,12 @@ import type { ActivityRow, AppEnv, AuditLogRow, InquiryListRow, InquiryRow, Inqu
 
 import { registerFrontend } from '../frontend/routes.ts';
 import { registerLinkRedirect, registerLinkStatsAdmin, registerLinkStatsMenu } from '../cms/extensions/link-clicks.ts';
+import { registerStoreStatus } from '../cms/extensions/store-status.ts';
 const app = new Hono<AppEnv>();
 registerLinkStatsMenu(app);
 registerFrontend(app);
 registerLinkRedirect(app);
+registerStoreStatus(app);
 const categories = new Set(Object.keys(categoryLabels));
 const statuses = new Set(Object.keys(statusLabels));
 const contentTypes = new Set(['faq', 'post']);
