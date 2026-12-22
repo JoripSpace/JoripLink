@@ -306,12 +306,21 @@ async function openStore(){
  grid.append(...list.map(productTile))
  sheet('작품 구매',grid)
 }
-function openProduct(p){
+// 결제수단이 없거나 운영 전이면 주문 버튼 대신 안내를 보여 준다.
+async function storeOpen(){
+ const res=await fetch('/api/store-status')
+ if(!res.ok)throw Error()
+ return (await res.json()).data.open
+}
+async function openProduct(p){
  const box=node('div','','product'),img=node('img')
  img.src=productImage(p);img.alt=p.name;img.width=800;img.height=800
  box.append(img,node('p',money(p.price),'price'),node('p',plain(p.description),'sheet-note'))
  const max=Math.min(10,p.availableQuantity)
  if(!max){box.append(node('p','품절되었습니다.','result'));return sheet(p.name,box)}
+ let open
+ try{open=await storeOpen()}catch{return sheetError()}
+ if(!open){box.append(node('p','지금은 온라인 주문을 받지 않습니다. 공지를 확인해 주세요.','result'));return sheet(p.name,box)}
  const form=node('form','','sheet-form'),qty=select('quantity',Array.from({length:max},(_,i)=>[i+1,(i+1)+'개']),true),result=node('p','','result')
  result.setAttribute('role','status')
  const id=input('productId','hidden',false);id.value=p.id
