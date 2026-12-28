@@ -64,7 +64,10 @@ test('체험판: 읽기 전용 관리자, 사이트 안 예약·주문·신청, 
     assert.ok(form.data.fields.every(f => f.type === 'select'))
     assert.equal((await call('/api/cms/v1/forms/regular/submissions', { version: form.data.version, consent: true, values: { name: '수강생 A', start: '이번 달', level: '처음이에요' } })).status, 201)
     assert.equal((await call('/api/cms/v1/forms/other/submissions', { version: 1, consent: true, values: {} })).status, 404)
-    for (const page of ['/admin/shop/orders', '/admin/shop/bookings/schedule', '/admin/forms/regular/submissions']) { const r = await call(page); assert.equal(r.status, 200, page + ' ' + r.headers.get('location') + (await r.text()).slice(0, 300)) }
+    const legacyList=await call('/admin/forms/regular/submissions')
+    assert.equal(legacyList.status,302)
+    assert.equal(legacyList.headers.get('location'),'/admin/forms/submissions?form=regular')
+    for (const page of ['/admin/shop/orders', '/admin/shop/bookings/schedule', '/admin/forms/submissions?form=regular']) { const r = await call(page); assert.equal(r.status, 200, page + ' ' + r.headers.get('location') + (await r.text()).slice(0, 300)) }
 
     const stats = await call('/admin/link-stats')
     assert.equal(stats.status, 200)

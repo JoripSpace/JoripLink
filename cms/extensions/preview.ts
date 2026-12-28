@@ -15,7 +15,7 @@ const cmsPages = new Set([
   '/admin/posts', '/admin/boards', '/admin/comments', '/admin/media',
   '/api/admin/media/policy', '/admin/media/library', '/api/admin/media/library', '/admin/link-stats',
   '/admin/shop', '/admin/shop/orders', '/admin/shop/products', '/admin/shop/bookings/schedule',
-  '/admin/forms', '/admin/forms/regular/submissions', '/admin/forms/group/submissions',
+  '/admin/forms', '/admin/forms/submissions', '/admin/forms/regular/submissions', '/admin/forms/group/submissions',
 ])
 const detailPages = /^\/admin\/(shop\/orders|forms\/submissions)\/[a-f0-9]{32}$/
 const publicApi = ['/api/store-status', '/api/cms/v1/products', '/api/cms/v1/bookings', '/api/cms/v1/bookings/products/one-day/availability',
